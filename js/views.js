@@ -28,8 +28,8 @@ function player(key) {
 export function welcome() {
   const feat = (ic, t) => `<li class="feat"><span class="feat-ic" aria-hidden="true">${icon(ic, 22)}</span><span>${esc(t)}</span></li>`;
   return `<div class="content pinned welcome"><div class="top">
-    <img class="logo" src="assets/logo.png" alt="" aria-hidden="true">
     <div class="hero">
+      <img class="logo hero-logo" src="assets/logo.png" alt="" aria-hidden="true">
       ${heading('Звукоопис Docudays')}
       <p class="lead">Голос у навушнику, який розповідає, що відбувається на екрані.</p>
     </div>
