@@ -289,3 +289,10 @@ body.vo-on .phone { touch-action: none; -webkit-user-select: none; user-select: 
 @media (max-height: 640px) { .welcome .hero-logo { height: 64px; margin-bottom: 4px; } }
 @media (max-height: 580px) { .welcome .hero-logo { height: 52px; } }
 @media (max-height: 580px) { .welcome .hero-logo { height: 44px; } .hero .h-title { font-size: 24px; line-height: 28px; } }
+
+/* Привітання: пункти — простий список, не схожий на кнопки */
+.feats { gap: 4px; margin-top: 20px; padding: 0 4px; }
+.feat { background: none; border-radius: 0; padding: 8px 0; gap: 16px; }
+.feat + .feat { border-top: 1px solid rgba(255, 255, 255, .14); }
+.feat-ic { background: none; width: 28px; height: 28px; color: var(--blue); }
+.feat-ic svg { width: 26px; height: 26px; }

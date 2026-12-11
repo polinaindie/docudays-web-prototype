@@ -20,7 +20,7 @@ export const PLAYERS = {
 function player(key) {
   const cfg = PLAYERS[key], on = ui.player?.key === key && ui.player.playing;
   const el = on ? ui.player.elapsed : 0;
-  return `<div class="player">${btn(on ? cfg.stop : cfg.title, { style: cfg.style, outline: true, act: 'togglePlayer', arg: key, k: `player-${key}` })}
+  return `<div class="player">${btn(on ? cfg.stop : cfg.title, { style: cfg.style, outline: key !== 'welcome', act: 'togglePlayer', arg: key, k: `player-${key}` })}
     ${on ? `<p class="player-time" role="timer" aria-label="${esc(F.clock(el) + ' з ' + F.clock(cfg.total))}">${F.clock(el)} з ${F.clock(cfg.total)}</p>${bar(el / cfg.total)}` : ''}</div>`;
 }
 
@@ -35,7 +35,7 @@ export function welcome() {
     <ul class="feats" aria-label="Як ви дивитесь фільм із звукописом">
       ${feat('film', 'Дивіться фільм у кінотеатрі разом з усіма')}
       ${feat('headphones', 'Або вдома на онлайн-платформі фестивалю')}
-      ${feat('sync', 'Ви вмикаєте звукоопис, а телефон сам знаходить потрібне місце у фільмі')}
+      ${feat('wave', 'Телефон сам знаходить місце у фільмі')}
     </ul>
     </div><div class="bottom">
     ${player('welcome')}
