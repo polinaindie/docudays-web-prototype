@@ -271,8 +271,7 @@ class Store {
     if (cid) {
       const c = this.collection(cid), n = this.readyCount(c), total = c.filmIDs.length;
       if (n === 1) this.signal('success');
-      if (n < total) this.announce(n === 1 ? `Добірка готова до перегляду. Завантажено 1 з ${total}` : `Завантажено ${n} з ${total}`);
-      if (n === total) { this.collectionDownloads.delete(cid); this.announce(`Добірку завантажено. ${n} з ${total}`); this.offerPrepAfterDownload(); }
+            if (n === total) { this.collectionDownloads.delete(cid); this.announce('Добірку завантажено'); this.offerPrepAfterDownload(); }
       return;
     }
     this.signal('success');

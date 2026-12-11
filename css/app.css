@@ -296,3 +296,52 @@ body.vo-on .phone { touch-action: none; -webkit-user-select: none; user-select: 
 .feat + .feat { border-top: 1px solid rgba(255, 255, 255, .14); }
 .feat-ic { background: none; width: 28px; height: 28px; color: var(--blue); }
 .feat-ic svg { width: 26px; height: 26px; }
+
+/* Привітання, варіант C: маленьке лого в куті, компактний заголовок ліворуч */
+.welcome .hero { align-items: flex-start; text-align: left; margin-top: 20px; gap: 0; }
+.welcome .hero-logo, .welcome .hero-logo { height: 44px !important; align-self: flex-start; margin: 0 0 22px; }
+.welcome .hero .h-title { font-size: 28px; line-height: 34px; }
+.welcome .feats { margin-top: 24px; }
+@media (max-height: 640px) { .welcome .hero { margin-top: 8px; } .welcome .hero-logo { height: 36px !important; margin-bottom: 12px; } .welcome .hero .h-title { font-size: 24px; line-height: 28px; } .welcome .feats { margin-top: 12px; } }
+
+/* Привітання: лого в лівому верхньому куті навпроти «Тест», лінії над і під списком */
+.welcome .hero-logo { position: absolute; left: var(--pad); top: calc(env(safe-area-inset-top, 0px) + 1px); margin: 0 !important; height: 44px !important; }
+.welcome .hero { margin-top: 4px; }
+.welcome .feats { border-top: 1px solid rgba(255, 255, 255, .14); border-bottom: 1px solid rgba(255, 255, 255, .14); margin-top: 16px; }
+
+/* Привітання: відступи лого від країв, більший відступ між заголовком і списком */
+.welcome .hero-logo { left: 20px; top: calc(env(safe-area-inset-top, 0px) + 18px); height: 40px !important; }
+.welcome .hero { margin-top: 24px; }
+.welcome .feats { margin-top: 28px; }
+@media (max-height: 640px) { .welcome .hero { margin-top: 20px; } .welcome .feats { margin-top: 18px; } .welcome .hero-logo { top: calc(env(safe-area-inset-top, 0px) + 12px); height: 34px !important; } }
+
+/* Стани переривання */
+.hall .hint { font-size: 19px; line-height: 24px; color: var(--label); margin-top: 10px; }
+.main-col { position: relative; pointer-events: none; }
+.main-col .main-btn { pointer-events: auto; }
+.main-cap { position: absolute; top: calc(100% + 22px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 19px; font-weight: 600; color: var(--label); }
+
+/* Екран програвання добірки: бічні кнопки, підписи, спокійніший рядок добірки */
+.main-wrap { gap: 36px; }
+.skip-btn { position: relative; width: 64px; height: 64px; }
+.skip-cap { position: absolute; top: calc(100% + 8px); left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 14px; line-height: 18px; color: var(--label2); }
+.skip-btn.is-disabled { opacity: 1; border-color: rgba(235, 235, 245, .4); color: rgba(235, 235, 245, .5); }
+.skip-btn.is-disabled .skip-cap { color: rgba(235, 235, 245, .5); }
+.coll-line { color: var(--label2); }
+.coll-line .ic:first-child { color: var(--blue); }
+
+/* Шапка залу: назва й рядок добірки — одна група, статус і підказка — вирівняні вліво */
+.hall-top { gap: 0; }
+.hall-top .coll-line { margin-top: 2px; }
+.hall-top .status-block { margin-top: 20px; gap: 6px; min-height: 80px; }
+.hall-top .status-block .hint { text-align: left; margin-top: 0; }
+
+/* Порядок шапки: назва, статус, рядок добірки; підказка під кнопками по центру */
+.hall-top .status-block { margin-top: 8px; min-height: 0; }
+.hall-top .coll-line { margin-top: 6px; }
+.hall-below { min-height: 24px; margin-top: 56px; padding: 0 4px; }
+.hall-below .hint { text-align: center; margin: 0; }
+.hall-below { position: absolute; left: var(--pad); right: var(--pad); top: calc(50% + 112px); margin-top: 0; padding: 0; }
+.hall-below { top: calc(50% + 126px); }
+/* Підказки-алерти на екрані програвання: менший шрифт */
+.hall .hint, .hall-below .hint { font-size: 16px; line-height: 21px; }

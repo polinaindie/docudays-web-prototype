@@ -329,7 +329,7 @@ const A = {
   go: (_, arg) => nav.go(arg),
   back: () => nav.back(),
   tab: (_, arg) => { if (location.hash !== TAB_ROOT[arg]) nav.go(TAB_ROOT[arg]); },
-  finishWelcome: () => { store.onboarded = true; store.persist(); store.tab = 'catalog'; nav.replace('#/catalog'); },
+  finishWelcome: () => { store.resetAll(); store.onboarded = true; store.persist(); store.tab = 'catalog'; nav.replace('#/catalog'); },
   togglePlayer: (_, key) => {
     const cfg = V.PLAYERS[key];
     if (ui.player?.key === key && ui.player.playing) ui.player = null;

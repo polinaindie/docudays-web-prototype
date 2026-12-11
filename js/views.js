@@ -177,7 +177,6 @@ export function collectionPhase(c) {
   if (sts.some(isActive)) return 'downloading';
   if (store.collectionUpdated.has(c.id) && ready < total) return 'updated';
   if (ready === total) return 'full';
-  if (ready > 0) return 'partial';
   return 'none';
 }
 export function collectionProfile({ id }) {
@@ -188,14 +187,13 @@ export function collectionProfile({ id }) {
   let head = '';
   switch (ph) {
     case 'none': head = summary('Не завантажено') + btn(`Завантажити всі ${total} ${F.plural(total, 'фільм', 'фільми', 'фільмів')}, ${c.mb} МБ`, { act: 'downloadCollection', arg: id, k: 'dl' }); break;
-    case 'downloading': head = summary(`Завантажується, ${ready} з ${total} готово`) + btn(`Скасувати завантаження, ${F.percent(overall)}`, { style: 'secondary', act: 'cancelCollection', arg: id, k: 'cancel' }); break;
-    case 'partial': head = summary(`Завантажено ${ready} з ${total}`); break;
-    case 'full': head = summary(`Завантажено ${total} з ${total}`) + btn('Увімкнути звукоопис', { act: 'playCollection', arg: id, k: 'play' }); break;
+    case 'downloading': head = summary('Завантажується') + btn(`Скасувати завантаження, ${F.percent(overall)}`, { style: 'secondary', act: 'cancelCollection', arg: id, k: 'cancel' }); break;
+    case 'full': head = summary('Завантажено') + btn('Увімкнути звукоопис', { act: 'playCollection', arg: id, k: 'play' }); break;
     case 'failed': head = C.banner({ title: 'Не вдалося завантажити', message: 'Перевірте інтернет і спробуйте ще раз', summary: `${base}. Не завантажено`, btnTitle: 'Спробувати ще раз', act: 'retryCollection', arg: id, k: 'retry' }); break;
     case 'noSpace': head = C.banner({ title: 'Немає місця', message: 'Видаліть переглянуті фільми', summary: `${base}. Не завантажено`, btnTitle: 'Відкрити завантажені', act: 'go', arg: '#/downloaded', k: 'open-dl' }); break;
     default: {
       const nid = c.filmIDs.includes(NEW_COLLECTION_FILM) ? NEW_COLLECTION_FILM : [...c.filmIDs].reverse().find((i) => !isReady(store.state(i)));
-      head = C.banner({ kind: 'info', title: 'Добірку оновлено', message: 'Додано 1 фільм', summary: `${base}. Завантажено ${ready} з ${total}`, btnTitle: `Завантажити новий фільм, ${nid ? store.film(nid).mb : 0} МБ`, act: 'downloadNew', arg: id, k: 'dl-new' });
+      head = C.banner({ kind: 'info', title: 'Добірку оновлено', message: 'Додано 1 фільм', summary: `${base}. Завантажено, є оновлення`, btnTitle: `Завантажити новий фільм, ${nid ? store.film(nid).mb : 0} МБ`, act: 'downloadNew', arg: id, k: 'dl-new' });
     }
   }
   const rows = films.map((f, i) => {
