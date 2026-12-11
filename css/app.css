@@ -218,7 +218,7 @@ input[role="switch"]:checked::after { transform: translateX(20px); }
 .main-btn { pointer-events: auto; width: 120px; height: 120px; border-radius: 50%; background: var(--blue); color: #000; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 0 10px #000, 0 0 0 13px rgba(64, 156, 255, .4); }
 .main-btn.is-disabled { background: transparent; color: var(--label2); border: 1px solid var(--label2); box-shadow: none; cursor: default; }
 .main-btn:focus-visible { outline-offset: 18px; border-radius: 50%; }
-.hall.playing { min-height: 560px; }
+.hall.playing { min-height: 0; }
 
 .hall.fin .stack { gap: 12px; }
 
@@ -255,3 +255,24 @@ body.vo-on .phone { touch-action: none; -webkit-user-select: none; user-select: 
 .feats { list-style: none; margin: 32px 0 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .feat { display: flex; align-items: center; gap: 14px; background: var(--bg2); border-radius: 14px; padding: 12px 14px; font-size: 17px; line-height: 22px; }
 .feat-ic { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--tinted); color: #8cc4ff; display: flex; align-items: center; justify-content: center; }
+
+/* Привітання на низьких екранах: усе має вміщатися без прокрутки */
+@media (max-height: 800px) {
+  .welcome .logo { height: 36px; }
+  .hero { margin-top: 12px; gap: 8px; }
+  .hero-badge { width: 84px; height: 84px; margin-bottom: 4px; }
+  .hero-badge svg { width: 34px; height: 34px; }
+  .hero .h-title { font-size: 28px; line-height: 34px; }
+  .lead { font-size: 17px; line-height: 22px; }
+  .feats { margin-top: 16px; gap: 8px; }
+  .feat { padding: 8px 12px; font-size: 16px; line-height: 20px; }
+  .feat-ic { width: 34px; height: 34px; }
+  .welcome .pinned .bottom, .welcome .bottom { padding-top: 12px; gap: 10px; }
+  .welcome .dd-btn { min-height: 46px; }
+  .welcome.content { padding-top: 8px; padding-bottom: 12px; }
+}
+@media (max-height: 660px) {
+  .hero-badge { display: none; }
+  .lead { display: none; }
+  .hero { margin-top: 8px; }
+}
