@@ -276,3 +276,9 @@ body.vo-on .phone { touch-action: none; -webkit-user-select: none; user-select: 
   .lead { display: none; }
   .hero { margin-top: 8px; }
 }
+
+/* Привітання: без великої іконки, кнопки завжди видно без прокрутки */
+.hero-badge { display: none; }
+.hero { margin-top: 16px; }
+@media (max-height: 760px) { .lead { display: none; } .feats { margin-top: 12px; } }
+@media (max-height: 580px) { .feat { padding: 6px 10px; font-size: 15px; line-height: 19px; } .feat-ic { width: 30px; height: 30px; } .feat-ic svg { width: 18px; height: 18px; } .welcome .dd-btn { min-height: 42px; } .hero .h-title { font-size: 25px; line-height: 30px; } }

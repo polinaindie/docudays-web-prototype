@@ -30,7 +30,6 @@ export function welcome() {
   return `<div class="content pinned welcome"><div class="top">
     <img class="logo" src="assets/logo.png" alt="" aria-hidden="true">
     <div class="hero">
-      <div class="hero-badge" aria-hidden="true">${icon('wave', 44)}</div>
       ${heading('Звукоопис Docudays')}
       <p class="lead">Голос у навушнику, який розповідає, що відбувається на екрані.</p>
     </div>
