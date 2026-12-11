@@ -1,0 +1,16 @@
+import SwiftUI
+struct WelcomeView: View { var body: some View { Text("") } }
+struct MyFilmsView: View { var body: some View { Text("") } }
+struct SettingsView: View { var body: some View { Text("") } }
+struct QRScanView: View { var body: some View { Text("") } }
+struct HowItWorksView: View { var body: some View { Text("") } }
+struct LanguageView: View { var body: some View { Text("") } }
+struct CollectionPickerView: View { let collectionID: String; var body: some View { Text("") } }
+struct CatalogView: View { var body: some View { Text("") } }
+struct SearchView: View { var body: some View { Text("") } }
+struct CollectionProfileView: View { let collectionID: String; var body: some View { Text("") } }
+struct FilmProfileView: View { let filmID: String; var body: some View { Text("") } }
+struct ReadinessView: View { let target: HallTarget; var body: some View { Text("") } }
+struct SyncView: View { var body: some View { Text("") } }
+struct PlaybackView: View { var body: some View { Text("") } }
+struct FinishedView: View { var body: some View { Text("") } }
