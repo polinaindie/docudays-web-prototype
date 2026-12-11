@@ -30,8 +30,7 @@ export function welcome() {
   return `<div class="content pinned welcome"><div class="top">
     <div class="hero">
       <img class="logo hero-logo" src="assets/logo.png" alt="" aria-hidden="true">
-      ${heading('Звукоопис Docudays')}
-      <p class="lead">Голос у навушнику, який розповідає, що відбувається на екрані.</p>
+      ${heading('Інклюзивний перегляд фільмів')}
     </div>
     <ul class="feats" aria-label="Як ви дивитесь фільм із звукописом">
       ${feat('film', 'Дивіться фільм у кінотеатрі разом з усіма')}
