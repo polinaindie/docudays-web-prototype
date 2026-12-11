@@ -6,7 +6,7 @@ const INTERACTIVE = 'button, a[href], select, textarea, input:not([type=hidden])
 const HEADING = 'h1, h2, h3, h4, [role=heading]';
 
 export const vo = {
-  on: (() => { try { const q = new URLSearchParams(location.search).get('vo'); if (q != null) return q !== '0'; return localStorage.getItem('dd.vo') !== '0'; } catch { return true; } })(),
+  on: (() => { try { const q = new URLSearchParams(location.search).get('vo'); if (q != null) return q !== '0'; return false; } catch { return false; } })(),
   el: null,
   magicTap: null,   // () => void, призначає main.js
 };
@@ -262,7 +262,6 @@ document.addEventListener('focusin', (e) => {
 
 export function setVO(on) {
   vo.on = on;
-  try { localStorage.setItem('dd.vo', on ? '1' : '0'); } catch { /* ігноруємо */ }
   document.body.classList.toggle('vo-on', on);
   if (!on) { vo.el = null; stopSpeech(); } else { speak('VoiceOver увімкнено. Проведіть пальцем по екрану, двічі торкніться, щоб активувати', true); }
 }
