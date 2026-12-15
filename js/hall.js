@@ -59,8 +59,8 @@ function missingAudio(film, coll) {
 
 export function mainLabel(h) {
   const noHp = !store.headphones;
-  if (noHp && h.isPaused) return 'Продовжити: підключіть навушники';
-  if (h.muteCauses.includes('headphones')) return 'Увімкнути звук: підключіть навушники';
+  if (noHp && h.isPaused) return 'Продовжити. Навушники від\'єднано, звук піде з динаміка телефону';
+  if (h.muteCauses.includes('headphones')) return 'Увімкнути звук на динаміку телефону';
   if (h.muteCauses.some((c) => c !== 'user')) return 'Увімкнути звук. Або він повернеться сам, коли закінчиться переривання';
   if (store.needsUnmute(h)) return 'Увімкнути звук';
   return h.isPaused ? 'Продовжити' : 'Пауза';
@@ -75,8 +75,8 @@ export function playback() {
   const hpMute = h.muteCauses.includes('headphones');
   const nextFilm = films[idx + 1];
   const intMute = h.muteCauses.some((c) => c !== 'user' && c !== 'headphones');
-  // «Увімкнути звук» доступне в усіх станах без звуку, крім відсутності навушників (без них увімкнути нічого)
-  const disabled = pausedNoHp || hpMute;
+  // «Увімкнути звук» активне в усіх станах без звуку (недоступне лише «Продовжити» без навушників)
+  const disabled = false;   // у станах паузи й без звуку головна кнопка завжди активна
   const needsUnmute = store.needsUnmute(h);
   const icn = needsUnmute ? (disabled ? 'muted' : 'volume') : (h.isPaused ? 'play' : 'pause');
   // підпис під головною кнопкою: що вона зробить (без підпису лише коли кнопка недоступна)
@@ -100,15 +100,10 @@ export function playback() {
   } else title = C.filmTitle(film.title);
 
   let st = '';
-  if (pausedNoHp) st = C.banner({ title: "Навушники від'єднано", message: 'Звукоопис на паузі. Підключіть навушники, щоб продовжити' });
-  else if (h.muteCauses.length || h.unmuteFailed) {
-    const cause = h.muteCauses.filter((c) => c !== 'user' && c !== 'headphones').pop();
-    const CN = { call: ['Дзвінок', 'дзвінок'], siri: ['Siri', 'Siri'], alarm: ['Будильник', 'будильник'], otherApp: ['Інший застосунок', 'інший застосунок'] };
-    st = cause && CN[cause]
-      ? C.timeStatus(CN[cause][0], parts, { warn: true, ico: 'muted', emph: true, voice: `Програвання без звуку, ${CN[cause][1]}, ${progressVoice}` })
-      : C.timeStatus('Без звуку', parts, { warn: true, ico: 'muted', emph: true, voice: `Програвання без звуку, ${progressVoice}` });
-    if (hpMute) st += hint("Навушники від'єднано. Підключіть їх");
-    else if (h.muteCauses.length) st += hint(CAUSE_HINT[h.muteCauses[h.muteCauses.length - 1]] || 'Звук вимкнено');
+  if (h.muteCauses.length || h.unmuteFailed) {
+    // Без жодної конкретної причини: людина бачить лише, що звуку немає, і завжди може його увімкнути
+    st = C.timeStatus('Програється без звуку', parts, { bad: true, ico: 'muted', emph: true, voice: `Програвання без звуку, ${progressVoice}` });
+    if (h.muteCauses.length) st += hint(CAUSE_HINT[h.muteCauses[h.muteCauses.length - 1]] || 'Звук вимкнено');
     else if (h.unmuteFailed) st += hint('Звук не повернувся. Увімкніть його');
   } else if (h.filmEnded && nextFilm) {
     st = C.status(`Фільм ${idx + 1} завершено. Далі — «${nextFilm.title}»`)
@@ -130,7 +125,7 @@ export function playback() {
     ? `<button type="button" class="dd-btn tinted" data-act="jump" data-arg="${idx + 1}" data-k="next" aria-label="${esc('Наступний фільм: ' + nextFilm.title)}"><span>${esc('Наступний фільм: ' + nextFilm.title + (h.nextCountdown != null ? ` · ${h.nextCountdown} с` : ''))}</span></button>` : '';
 
   // колір фону за станом: зелений — іде звукоопис, оранжевий — пауза чи немає звуку, без кольору — решта
-  const tone = h.filmEnded || !store.currentFilmReady(h) ? '' : (pausedNoHp || h.muteCauses.length || h.unmuteFailed || h.isPaused ? 'tone-warn' : 'tone-ok');
+  const tone = h.filmEnded || !store.currentFilmReady(h) ? '' : ((h.isPaused && !h.muteCauses.length && !h.unmuteFailed) ? 'tone-warn' : (h.muteCauses.length || h.unmuteFailed ? 'tone-bad' : 'tone-ok'));
   return `<div class="hall playing ${tone}">
     <div class="hall-top">${title}<div class="status-block">${st}</div>${collLine}</div>
     <div class="main-wrap">${skip(-1)}<div class="main-col"><button type="button" class="main-btn${disabled ? ' is-disabled' : ''}" data-act="mainAction" data-k="main"${disabled ? ' aria-disabled="true"' : ''} aria-label="${esc(disabled ? mainLabel(h) : mainLabel(h))}">${icon(icn, 48)}</button>${capText ? `<span class="main-cap" aria-hidden="true">${capText}</span>` : ''}</div>${skip(1)}</div>

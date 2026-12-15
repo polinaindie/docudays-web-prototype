@@ -476,7 +476,8 @@ class Store {
   }
   resume() {
     const h = this.hall;
-    if (!h || h.phase !== 'playing' || !h.isPaused || !this.headphones) return;
+    if (!h || h.phase !== 'playing' || !h.isPaused) return;
+    h.speaker = !this.headphones;
     h.isPaused = false; h.pausedFor = 0; this.emit();
   }
   mute(cause) {
@@ -508,7 +509,8 @@ class Store {
   unmute() {
     const h = this.hall;
     if (!h || h.phase !== 'playing' || !this.needsUnmute(h)) return;
-    if (!this.headphones && h.muteCauses.includes('headphones')) return;
+    // без навушників звук іде з динаміка телефону (людина сама так вирішила)
+    h.speaker = !this.headphones;
     h.muteCauses = []; h.unmuteFailed = false;
     this.pushLog('🔊 Звук увімкнено вручну');
     this.signal('successQuiet');
@@ -563,6 +565,7 @@ class Store {
   }
   headphonesPluggedBack() {
     const h = this.hall;
+    if (h) h.speaker = false;
     if (h?.phase === 'sync') {
       if (h.syncStatus === 'noHeadphones') this.announce('Навушники підключено. Щоб почати, натисніть «Синхронізувати знову»');
       return;

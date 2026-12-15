@@ -319,7 +319,7 @@ function confirmEnd() {
 function setPaused(paused) {
   const h = store.hall; if (!h || h.phase !== 'playing') return;
   if (paused) { if (!h.isPaused && !store.needsUnmute(h)) { store.pause(); announce('На паузі'); } }
-  else { if (store.needsUnmute(h)) { store.unmute(); return; } if (!store.headphones || !h.isPaused) return; store.resume(); }
+  else { if (store.needsUnmute(h)) { store.unmute(); return; } if (!h.isPaused) return; const noHp = !store.headphones; store.resume(); if (noHp) announce('Звук із динаміка телефону'); }
 }
 vo.magicTap = () => {
   const h = store.hall; if (!h || h.phase !== 'playing') return;
@@ -328,8 +328,8 @@ vo.magicTap = () => {
 function mainAction() {
   const h = store.hall;
   if (store.needsUnmute(h)) {
-    if (!store.headphones && h.muteCauses.includes('headphones')) { announce('Підключіть навушники, щоб увімкнути звук'); return; }
-    store.unmute(); announce('Звук увімкнено');
+    const noHp = !store.headphones;
+    store.unmute(); announce(noHp ? 'Звук увімкнено на динаміку телефону' : 'Звук увімкнено');
   } else setPaused(!h.isPaused);
 }
 
