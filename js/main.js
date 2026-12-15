@@ -129,7 +129,7 @@ function focusTopDownloaded() {
   const top = V.topDownloadedItem();
   store.focusDownloadsTop = false;
   if (!top) return;
-  ui.section.downloaded = top.kind === 'col' ? 'Добірки' : 'Фільми';
+  ui.section.downloaded = top.kind === 'col' ? 'Фестиваль' : 'Усі фільми';
   setTimeout(() => byKey(`${top.kind === 'col' ? 'col:' : 'film:'}${top.id}`)?.focus(), 300);
 }
 
@@ -327,7 +327,10 @@ vo.magicTap = () => {
 };
 function mainAction() {
   const h = store.hall;
-  if (store.needsUnmute(h)) store.unmute(); else setPaused(!h.isPaused);
+  if (store.needsUnmute(h)) {
+    if (!store.headphones && h.muteCauses.includes('headphones')) { announce('Підключіть навушники, щоб увімкнути звук'); return; }
+    store.unmute(); announce('Звук увімкнено');
+  } else setPaused(!h.isPaused);
 }
 
 const A = {
@@ -420,6 +423,7 @@ const A = {
   closeList: () => { ui.showList = false; schedule(); },
   pickFilm: (_, i) => { ui.showList = false; store.jumpToCollectionFilm(+i); },
   finToDownloads: () => { store.closeHall(); store.showDownloads(); },
+  finToFilm: () => { const h = store.hall; const to = h.target.type === 'collection' ? collectionHash(h.target.id) : filmHash(h.target.id); store.closeHall(); nav.go(to); },
   finAgain: () => { const h = store.hall; const t = h.target.type === 'collection' ? store.collectionStartTarget(h.target.id) : h.target; store.closeHall(); store.requestSync(t); },
   finDelete: () => {
     const h = store.hall;

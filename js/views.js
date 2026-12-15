@@ -104,15 +104,13 @@ function filmRows(list, total, catalogIdx) {
   return group(list.map((f, i) => (i ? sep() : '') + C.filmRow(f.id, { index: catalogIdx ? store.catalogIndex(f.id) : i + 1, total, showCollection: !catalogIdx })).join(''));
 }
 function colRows(list, withStatus) { return group(list.map((c, i) => (i ? sep() : '') + C.collectionRow(c.id, { index: i + 1, total: list.length, withStatus })).join('')); }
-// «Фестиваль»: добірки й фільми поза добірками — один список за алфавітом
+// «Фестиваль»: два розділи — «Добірки» і «Фільми» (поза добірками), у кожному за алфавітом
 function festivalRows() {
   const inCols = new Set(store.collections.flatMap((c) => c.filmIDs));
-  const items = [...store.collections.map((c) => ({ kind: 'col', id: c.id, title: c.title })),
-    ...ALL_FILMS.filter((f) => !f.demo && !inCols.has(f.id)).map((f) => ({ kind: 'film', id: f.id, title: f.title }))]
-    .sort((a, b) => F.uk.compare(a.title, b.title));
-  return group(items.map((x, i) => (i ? sep() : '') + (x.kind === 'col'
-    ? C.collectionRow(x.id, { index: i + 1, total: items.length })
-    : C.filmRow(x.id, { index: i + 1, total: items.length }))).join(''));
+  const cols = [...store.collections].sort((a, b) => F.uk.compare(a.title, b.title));
+  const films = ALL_FILMS.filter((f) => !f.demo && !inCols.has(f.id)).sort((a, b) => F.uk.compare(a.title, b.title));
+  return sectionHeader('Добірки') + group(cols.map((c, i) => (i ? sep() : '') + C.collectionRow(c.id, { index: i + 1, total: cols.length })).join(''))
+    + sectionHeader('Фільми') + group(films.map((f, i) => (i ? sep() : '') + C.filmRow(f.id, { index: i + 1, total: films.length })).join(''));
 }
 function catalogList() {
   const q = ui.query.catalog, searching = F.isSearching(q);
@@ -293,11 +291,19 @@ export function downloaded() {
     if (r.cols.length) h += sectionHeader('Добірки') + colList(r.cols);
     if (r.films.length) h += sectionHeader('Фільми') + filmList(r.films);
   } else {
+    // ті самі розділи, що в каталозі: «Усі фільми» (завантажені фільми) і «Фестиваль» (добірки + фільми поза добірками), за алфавітом
     const sec = ui.section.downloaded;
-    h += C.seg('Розділ завантажених', ['Фільми', 'Добірки'], sec, 'setSection:downloaded');
-    const fi = fItems().map((x) => store.film(x.id)), ci = cItems().map((x) => store.collection(x.id));
-    if (sec === 'Фільми') h += fi.length ? filmList(fi) : p('Завантажених фільмів поки немає', true);
-    else h += ci.length ? colList(ci) : p('Завантажених добірок поки немає', true);
+    h += C.seg('Розділ завантажених', ['Усі фільми', 'Фестиваль'], sec, 'setSection:downloaded');
+    if (sec === 'Фестиваль') {
+      const inCols = new Set(store.downloadedCollections.flatMap((c) => c.filmIDs));
+      const cols = cItems(), films = fItems().filter((x) => !inCols.has(x.id));
+      h += (cols.length ? sectionHeader('Добірки') + group(cols.map((x, i) => (i ? sep() : '') + C.collectionRow(x.id, { index: i + 1, total: cols.length, withStatus: true })).join('')) : '')
+        + (films.length ? sectionHeader('Фільми') + group(films.map((x, i) => (i ? sep() : '') + dlFilmRow(store.film(x.id), i, films.length)).join('')) : '')
+        || p('Завантажених добірок і фільмів фестивалю поки немає', true);
+    } else {
+      const items = fItems();
+      h += items.length ? group(items.map((x, i) => (i ? sep() : '') + dlFilmRow(store.film(x.id), i, items.length)).join('')) : p('Завантажених фільмів поки немає', true);
+    }
   }
   h += `<p class="footnote">${esc(memText())}</p>`;
   return `<div class="content"><div class="stack">${h}</div></div>`;

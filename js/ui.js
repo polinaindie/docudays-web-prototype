@@ -5,7 +5,7 @@ import * as F from './format.js';
 export const ui = {
   route: { name: 'catalog', params: {} },
   query: { catalog: '', downloaded: '' },
-  section: { catalog: 'Усі фільми', downloaded: 'Фільми' },
+  section: { catalog: 'Усі фільми', downloaded: 'Усі фільми' },
   catalog: { phase: 'idle', gen: 0 },
   netError: false,
   versionIndex: 0,

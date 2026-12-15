@@ -389,3 +389,17 @@ body.vo-on .phone { touch-action: none; -webkit-user-select: none; user-select: 
 /* Назва фільму в залі: крупніше (на високому екрані ще більше) */
 .hall-top .film-title { font-size: 32px; line-height: 38px; }
 @container (min-height: 680px) { .hall-top .film-title { font-size: 38px; line-height: 44px; } }
+
+/* Добірка у спільному списку («Фестиваль»): виділена тлом і смужкою зліва */
+.group:has(.row.is-col) { overflow: hidden; }
+.row.is-col { margin: 0 calc(-1 * var(--pad)); width: calc(100% + 2 * var(--pad)); padding-left: var(--pad); padding-right: var(--pad); background: rgba(64, 156, 255, .12); box-shadow: inset 4px 0 0 var(--blue); }
+
+/* Темний градієнт за кольором стану: зелений — грає, оранжевий — пауза чи без звуку */
+.screen.hall-mode { transition: background .4s; }
+.screen.hall-mode:has(.hall.tone-ok) { background: linear-gradient(180deg, #0c3a19 0%, #06210f 38%, #000 72%); }
+.screen.hall-mode:has(.hall.tone-warn) { background: linear-gradient(180deg, #4a2c05 0%, #2a1903 38%, #000 72%); }
+
+/* Значок стану замість крапки (пауза, немає звуку): стан видно не лише кольором */
+.pos-state.has-ico::before { display: none; }
+.pos-state.has-ico { padding-left: 9px; }
+.pos-state .ic { flex: none; }

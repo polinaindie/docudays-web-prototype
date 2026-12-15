@@ -90,7 +90,8 @@ class Store {
     this.hallTask = { cancelled: true };
     this.pulseTask = { cancelled: true };
     // стартові дані
-    for (const id of ['2000 метрів до Андріївки', 'Бій', 'В очікуванні', 'Паром Пливе']) { this.states[id] = st.downloaded(); this.downloadedOrder.push(id); }
+    // добірка «Короткий метр, блок 2» завантажена цілком
+    for (const id of ['2000 метрів до Андріївки', 'Бій', 'В очікуванні', 'Паром Пливе', 'По батькові', 'Нескорені: Голоси ветеранів та їхніх партнерок']) { this.states[id] = st.downloaded(); this.downloadedOrder.push(id); }
     this.states['Стрічка часу'] = st.updateAvailable(12);
     this.downloadedOrder.push('Стрічка часу');
     this.announcer = () => {};

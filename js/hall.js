@@ -45,7 +45,7 @@ export function sync() {
 }
 
 // ---------- E · Програвання ----------
-const CAUSE_HINT = { call: 'Іде дзвінок. Звук повернеться сам', siri: 'Говорить Siri. Звук повернеться сам', alarm: 'Будильник. Звук повернеться сам', otherApp: 'Інший застосунок. Звук повернеться сам' };
+const CAUSE_HINT = { call: 'Звук вимкнено', siri: 'Звук вимкнено', alarm: 'Звук вимкнено', otherApp: 'Звук вимкнено' };
 function hint(t) { return `<p class="hint">${esc(t)}</p>`; }
 
 function missingAudio(film, coll) {
@@ -61,7 +61,7 @@ export function mainLabel(h) {
   const noHp = !store.headphones;
   if (noHp && h.isPaused) return 'Продовжити: підключіть навушники';
   if (h.muteCauses.includes('headphones')) return 'Увімкнути звук: підключіть навушники';
-  if (h.muteCauses.some((c) => c !== 'user')) return 'Звук повернеться сам, коли закінчиться переривання';
+  if (h.muteCauses.some((c) => c !== 'user')) return 'Увімкнути звук. Або він повернеться сам, коли закінчиться переривання';
   if (store.needsUnmute(h)) return 'Увімкнути звук';
   return h.isPaused ? 'Продовжити' : 'Пауза';
 }
@@ -75,7 +75,8 @@ export function playback() {
   const hpMute = h.muteCauses.includes('headphones');
   const nextFilm = films[idx + 1];
   const intMute = h.muteCauses.some((c) => c !== 'user' && c !== 'headphones');
-  const disabled = pausedNoHp || hpMute || intMute;
+  // «Увімкнути звук» доступне в усіх станах без звуку, крім відсутності навушників (без них увімкнути нічого)
+  const disabled = pausedNoHp || hpMute;
   const needsUnmute = store.needsUnmute(h);
   const icn = needsUnmute ? (disabled ? 'muted' : 'volume') : (h.isPaused ? 'play' : 'pause');
   // підпис під головною кнопкою: що вона зробить (без підпису лише коли кнопка недоступна)
@@ -104,16 +105,16 @@ export function playback() {
     const cause = h.muteCauses.filter((c) => c !== 'user' && c !== 'headphones').pop();
     const CN = { call: ['Дзвінок', 'дзвінок'], siri: ['Siri', 'Siri'], alarm: ['Будильник', 'будильник'], otherApp: ['Інший застосунок', 'інший застосунок'] };
     st = cause && CN[cause]
-      ? C.timeStatus(CN[cause][0], parts, { warn: true, emph: true, voice: `Програвання без звуку, ${CN[cause][1]}, ${progressVoice}` })
-      : C.timeStatus('Без звуку', parts, { warn: true, emph: true, voice: `Програвання без звуку, ${progressVoice}` });
+      ? C.timeStatus(CN[cause][0], parts, { warn: true, ico: 'muted', emph: true, voice: `Програвання без звуку, ${CN[cause][1]}, ${progressVoice}` })
+      : C.timeStatus('Без звуку', parts, { warn: true, ico: 'muted', emph: true, voice: `Програвання без звуку, ${progressVoice}` });
     if (hpMute) st += hint("Навушники від'єднано. Підключіть їх");
-    else if (h.muteCauses.length) st += hint(CAUSE_HINT[h.muteCauses[h.muteCauses.length - 1]] || 'Звук повернеться сам');
+    else if (h.muteCauses.length) st += hint(CAUSE_HINT[h.muteCauses[h.muteCauses.length - 1]] || 'Звук вимкнено');
     else if (h.unmuteFailed) st += hint('Звук не повернувся. Увімкніть його');
   } else if (h.filmEnded && nextFilm) {
     st = C.status(`Фільм ${idx + 1} завершено. Далі — «${nextFilm.title}»`)
       + hint(h.nextCountdown == null ? 'Щоб перейти, натисніть «Наступний фільм»' : 'Наступний фільм почнеться сам. Щоб перейти зараз, натисніть «Наступний фільм»');
   } else if (h.isPaused) {
-    st = C.timeStatus('На паузі', parts, { warn: true, emph: true, voice: `На паузі, ${progressVoice}`, describedby: 'pause-hint' })
+    st = C.timeStatus('На паузі', parts, { warn: true, ico: 'pause', emph: true, voice: `На паузі, ${progressVoice}`, describedby: 'pause-hint' })
       + `<span id="pause-hint" class="sr-only">«Продовжити» — з того місця, де зупинили. Фільм у залі пішов далі — «Синхронізувати знову»</span>`;
   } else if (!store.currentFilmReady(h)) {
     st = missingAudio(film, coll);
@@ -128,7 +129,9 @@ export function playback() {
   const next = h.filmEnded && nextFilm
     ? `<button type="button" class="dd-btn tinted" data-act="jump" data-arg="${idx + 1}" data-k="next" aria-label="${esc('Наступний фільм: ' + nextFilm.title)}"><span>${esc('Наступний фільм: ' + nextFilm.title + (h.nextCountdown != null ? ` · ${h.nextCountdown} с` : ''))}</span></button>` : '';
 
-  return `<div class="hall playing">
+  // колір фону за станом: зелений — іде звукоопис, оранжевий — пауза чи немає звуку, без кольору — решта
+  const tone = h.filmEnded || !store.currentFilmReady(h) ? '' : (pausedNoHp || h.muteCauses.length || h.unmuteFailed || h.isPaused ? 'tone-warn' : 'tone-ok');
+  return `<div class="hall playing ${tone}">
     <div class="hall-top">${title}<div class="status-block">${st}</div>${collLine}</div>
     <div class="main-wrap">${skip(-1)}<div class="main-col"><button type="button" class="main-btn${disabled ? ' is-disabled' : ''}" data-act="mainAction" data-k="main"${disabled ? ' aria-disabled="true"' : ''} aria-label="${esc(disabled ? mainLabel(h) : mainLabel(h))}">${icon(icn, 48)}</button>${capText ? `<span class="main-cap" aria-hidden="true">${capText}</span>` : ''}</div>${skip(1)}</div>
     <div class="hall-below${capText ? ' has-cap' : ''}">${below}</div>
@@ -144,13 +147,13 @@ export function finished() {
   const h = store.hall, title = store.targetTitle(h.target), early = h.endedEarly;
   const ready = h.target.type === 'film' ? (isReady(store.state(h.target.id)) ? [store.film(h.target.id)] : []) : store.filmsOf(store.collection(h.target.id)).filter((f) => isReady(store.state(f.id)));
   const mb = ready.reduce((a, f) => a + f.mb, 0), canDelete = !ui.deleted && mb > 0 && !early;
-  const text = early ? `${title}. Щоб повернутися, увімкніть звукоопис знову й запустіть синхронізацію`
+  const text = early ? `${title}. Щоб продовжити, відкрийте сторінку й увімкніть звукоопис знову`
     : ui.deleted ? `Звукоопис видалено. Звільнено ${ui.freedMB} МБ` : `${title}. Звукоопис залишився на телефоні`;
   return `<div class="hall fin">
     <div class="hall-top"><div class="stack"><h1 class="h-title" tabindex="-1" data-focus="1">${early ? 'Сеанс завершено' : 'Перегляд завершено'}</h1><p class="status" data-k="fin-status" tabindex="-1">${esc(text)}</p></div></div>
     <div class="hall-bottom">
       ${btn('До завантажених фільмів', { style: 'primary', act: 'finToDownloads', k: 'fin-dl' })}
-      ${early ? btn('Увімкнути звукоопис знову', { style: 'secondary', act: 'finAgain', k: 'fin-again' }) : ''}
+      ${early ? btn(h.target.type === 'collection' ? 'Повернутися на сторінку добірки' : 'Повернутися на сторінку фільму', { style: 'secondary', act: 'finToFilm', k: 'fin-again' }) : ''}
       ${canDelete ? btn(`Видалити звукоопис, звільнить ${mb} МБ`, { style: 'destructive', act: 'finDelete', k: 'fin-del' }) : ''}
       ${!early ? btn('Залишити відгук (анонімно)', { style: 'secondary', outline: true, act: 'feedback', k: 'fin-fb' }) : ''}
     </div></div>`;

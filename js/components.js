@@ -18,7 +18,7 @@ export const heading = (text, o = {}) => {
 export const filmTitle = (text) => `<h1 class="film-title" tabindex="-1" data-focus="1">${esc(text)}</h1>`;
 export const p = (text, secondary = false) => `<p class="body${secondary ? ' sec' : ''}">${esc(text)}</p>`;
 // Статус з часом: стан (мала підпис) і два числа «Минуло» / «Лишилося» (великі, цифри однакової ширини)
-export const timeStatus = (label, parts, o = {}) => `<p class="status emph pos${o.warn ? ' warn' : ''}"${a('aria-label', o.voice)}${a('aria-describedby', o.describedby)}><span class="pos-state">${esc(label)}</span><span class="pos-bar" aria-hidden="true"><span style="width:${(parts.pct ?? 0).toFixed(1)}%"></span></span><span class="pos-times" aria-hidden="true"><span class="pos-t"><span class="pos-v">${esc(parts.past)}</span></span><span class="pos-t"><span class="pos-v">${esc(parts.left)}</span></span></span></p>`;
+export const timeStatus = (label, parts, o = {}) => `<p class="status emph pos${o.warn ? ' warn' : ''}"${a('aria-label', o.voice)}${a('aria-describedby', o.describedby)}><span class="pos-state${o.ico ? ' has-ico' : ''}">${o.ico ? icon(o.ico, 16) : ''}${esc(label)}</span><span class="pos-bar" aria-hidden="true"><span style="width:${(parts.pct ?? 0).toFixed(1)}%"></span></span><span class="pos-times" aria-hidden="true"><span class="pos-t"><span class="pos-v">${esc(parts.past)}</span></span><span class="pos-t"><span class="pos-v">${esc(parts.left)}</span></span></span></p>`;
 export const status = (text, o = {}) => `<p class="status${o.emph ? ' emph' : ''}"${a('aria-label', o.voice)}${a('aria-describedby', o.describedby)}>${esc(text).replace(/\n/g, '<br>')}</p>`;
 export const bar = (v) => `<div class="bar" aria-hidden="true"><i style="width:${Math.round(v * 100)}%"></i></div>`;
 export const sectionHeader = (t) => `<h2 class="h-title3">${esc(t)}</h2>`;
@@ -41,8 +41,8 @@ export const stateTint = (s) => ({ downloaded: 'green', updateAvailable: 'orange
 
 /** DDRow: один елемент для скрінрідера (aria-label = voice). */
 export function row(o) {
-  const { k, title, subtitle, voice, thumb = '', act, arg, status: st, tint = 'gray', suffix = '', rowKey, link = false } = o;
-  return `<button type="button" class="row" data-act="${act}"${a('data-arg', arg)} data-k="${esc(k)}"${a('data-row', rowKey)} aria-label="${esc(voice)}"${link ? ' data-link="1"' : ''}>
+  const { k, title, subtitle, voice, thumb = '', act, arg, status: st, tint = 'gray', suffix = '', rowKey, link = false, cls = '' } = o;
+  return `<button type="button" class="row${cls ? ' ' + cls : ''}" data-act="${act}"${a('data-arg', arg)} data-k="${esc(k)}"${a('data-row', rowKey)} aria-label="${esc(voice)}"${link ? ' data-link="1"' : ''}>
     ${thumb}
     <span class="row-text"><span class="row-title">${esc(title)}</span>${subtitle ? `<span class="row-sub">${esc(subtitle)}</span>` : ''}${st ? `<span class="row-status t-${tint}">${icon(TINT_ICON[tint], 15)}<b>${esc(st)}</b></span>` : ''}${suffix ? `<span class="row-suffix">${esc(suffix)}</span>` : ''}</span>
     <span class="row-chev">${icon('chevron', 14)}</span></button>`;
@@ -81,7 +81,7 @@ export function collectionRow(cid, { index, total, withStatus = false } = {}) {
   const names = store.filmsOf(c).map(posterName).filter(Boolean);
   const col = c.filmIDs.some((i) => ['downloading', 'updating'].includes(store.state(i).t)) ? 'blue' : (store.readyCount(c) === c.filmIDs.length ? 'green' : 'gray');
   return row({ k: `col:${cid}`, rowKey: `col:${cid}`, title: c.title,
-    subtitle: withStatus ? `Добірка · ${F.films(c.filmIDs.length)} · ${c.durationText}` : `Добірка · ${F.films(c.filmIDs.length)} · ${c.durationText} · ${store.collectionStatusVoice(c)}`,
+    cls: 'is-col', subtitle: withStatus ? `Добірка · ${F.films(c.filmIDs.length)} · ${c.durationText}` : `Добірка · ${F.films(c.filmIDs.length)} · ${c.durationText} · ${store.collectionStatusVoice(c)}`,
     voice: store.collectionVoiceLabel(c, index, total), thumb: collage(names), act: 'openCollection', arg: cid,
     status: withStatus ? store.collectionStatusVoice(c) : null, tint: col });
 }
