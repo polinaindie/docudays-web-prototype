@@ -14,6 +14,15 @@ export function voice(m) {
   if (mm > 0 || h === 0) parts.push(`${mm} ${plural(mm, 'хвилина', 'хвилини', 'хвилин')}`);
   return parts.join(' ');
 }
+// «12 хвилин 36 секунд» для голосу (секунди округлено до цілих)
+export function voiceSec(sec) {
+  sec = Math.round(sec);
+  const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), x = sec % 60, parts = [];
+  if (h) parts.push(`${h} ${plural(h, 'година', 'години', 'годин')}`);
+  if (m) parts.push(`${m} ${plural(m, 'хвилина', 'хвилини', 'хвилин')}`);
+  if (x || !parts.length) parts.push(`${x} ${plural(x, 'секунда', 'секунди', 'секунд')}`);
+  return parts.join(' ');
+}
 export const films = (n) => `${n} ${plural(n, 'фільм', 'фільми', 'фільмів')}`;
 export const percent = (p) => `${Math.round(p * 100)}%`;
 export function clock(sec) {

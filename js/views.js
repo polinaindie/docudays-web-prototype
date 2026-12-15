@@ -1,5 +1,5 @@
 // Екрани A–D (не зал): Привітання, Каталог, профілі, Завантажені, Налаштування, Підготовка.
-import { store, ALL_FILMS, TOTAL, isReady, isActive, progressOf, NEW_COLLECTION_FILM } from './store.js';
+import { store, ALL_FILMS, TOTAL, isReady, isActive, progressOf, NEW_COLLECTION_FILM, DEMO_ID } from './store.js';
 import * as F from './format.js';
 import { esc } from './format.js';
 import { icon } from './icons.js';
@@ -11,8 +11,6 @@ const { btn, heading, p, status, bar, sectionHeader, group, sep } = C;
 
 // ---------- мок-плеєр інструкції (без реального звуку) ----------
 export const PLAYERS = {
-  welcome: { title: 'Послухати приклад, 30 секунд', stop: 'Зупинити приклад', total: 30, start: 'Грає приклад: сцена з голосом', end: 'Приклад закінчився', style: 'secondary' },
-  how: { title: 'Вислухати, як це працює, 1 хв', stop: 'Зупинити інструкцію', total: 60, start: 'Грає інструкція', end: 'Інструкція закінчилась', style: 'secondary' },
   prep: { title: 'Перевірити звук у навушниках, 10 секунд', stop: 'Зупинити перевірку звуку', total: 10,
     start: 'Перевірка звуку: голос у лівому, потім у правому навушнику (у прототипі звуку немає)',
     end: 'Перевірку завершено. Ви почули голос хоча б в одному навушнику?', style: 'secondary' },
@@ -38,22 +36,45 @@ export function welcome() {
       ${feat('wave', 'Телефон сам знаходить місце у фільмі')}
     </ul>
     </div><div class="bottom">
-    ${player('welcome')}
-    ${btn('Як це працює', { style: 'secondary', outline: true, act: 'go', arg: '#/how' })}
+    ${btn('Що таке звукоопис', { style: 'secondary', outline: true, act: 'go', arg: '#/how' })}
     ${btn('Перейти до фільмів', { act: 'finishWelcome' })}
     </div></div>`;
 }
 
 const step = (n, t) => `<p class="body step"><b class="step-n" aria-hidden="true">${n}</b><span>${esc(t)}</span></p>`;
 export function how(fromWelcome) {
+  const h2 = (t) => heading(t, { level: 2 });
   return `<div class="content">
-    ${heading('Як це працює')}
-    ${player('how')}
+    ${heading('Що таке звукоопис')}
+    ${p('Звукоопис — це окрема аудіодоріжка до фільму. Між репліками голос розповідає, що відбувається на екрані: хто в кадрі, що робить, де це відбувається.')}
+    ${h2('Для чого')}
+    ${p('Щоб незрячі й слабозорі глядачі могли дивитися фільм разом з усіма — у кінотеатрі чи вдома на онлайн-платформі фестивалю.')}
+    ${h2('Як це працює')}
     ${step('1', 'Заздалегідь, де є інтернет, завантажте звукоопис фільму.')}
-    ${step('2', 'Коли почнеться фільм — у кінотеатрі чи вдома на онлайн-платформі фестивалю, — вставте навушник і натисніть «Увімкнути звукоопис». Першого разу телефон попросить дозвіл на мікрофон.')}
+    ${step('2', "Коли почнеться фільм — у кінотеатрі чи вдома на онлайн-платформі фестивалю, — вставте навушник і натисніть «Увімкнути звукоопис». Вдома вмикайте фільм на комп'ютері чи телевізорі, не на цьому телефоні.")}
     ${step('3', 'Далі телефон кілька секунд слухає фільм і знаходить потрібне місце. Звук іде лише в навушник.')}
     ${step('4', 'Мікрофон працює лише під час синхронізації. Іноді короткий уривок звуку надсилається в інтернет, щоб знайти місце у фільмі.')}
+    ${h2('Спробуйте вдома')}
+    ${p("Пробний фільм завжди доступний онлайн. Завантажте до нього звукоопис, увімкніть фільм на комп'ютері чи телевізорі й натисніть «Увімкнути звукоопис» на телефоні.")}
+    ${btn('Спробувати на пробному фільмі', { style: 'secondary', outline: true, act: fromWelcome ? 'tryDemo' : 'openFilm', arg: fromWelcome ? null : DEMO_ID, k: 'open-demo' })}
     ${fromWelcome ? btn('Перейти до фільмів', { act: 'finishWelcome', k: 'how-done' }) : ''}</div>`;
+}
+
+// ---------- A · Дозвіл на мікрофон (після привітання) ----------
+export function micStep() {
+  const m = store.mic;
+  const note = m === 'granted' ? `<p class="ok-line">${icon('check', 20)}<span>Мікрофон дозволено</span></p>`
+    : m === 'denied' ? C.banner({ kind: 'info', title: 'Мікрофон не дозволено', message: 'Дозволити його можна пізніше в Налаштуваннях телефону. Без мікрофона телефон не почує фільм' }) : '';
+  return `<div class="content pinned mic-step"><div class="top">
+    <div class="mic-ic" aria-hidden="true">${icon('mic', 40)}</div>
+    ${heading('Дозвольте мікрофон')}
+    ${p('Мікрофон потрібен, щоб телефон почув фільм і знайшов потрібне місце. Він працює лише під час синхронізації.')}
+    ${note}
+    </div><div class="bottom">
+    ${m === 'notAsked'
+      ? btn('Дозволити мікрофон', { act: 'micAsk', k: 'mic-ask' }) + btn('Пізніше', { style: 'secondary', outline: true, act: 'micDone', k: 'mic-later' })
+      : btn('Далі', { act: 'micDone', k: 'mic-next' })}
+    </div></div>`;
 }
 
 // ---------- B · Каталог ----------
@@ -83,6 +104,16 @@ function filmRows(list, total, catalogIdx) {
   return group(list.map((f, i) => (i ? sep() : '') + C.filmRow(f.id, { index: catalogIdx ? store.catalogIndex(f.id) : i + 1, total, showCollection: !catalogIdx })).join(''));
 }
 function colRows(list, withStatus) { return group(list.map((c, i) => (i ? sep() : '') + C.collectionRow(c.id, { index: i + 1, total: list.length, withStatus })).join('')); }
+// «Фестиваль»: добірки й фільми поза добірками — один список за алфавітом
+function festivalRows() {
+  const inCols = new Set(store.collections.flatMap((c) => c.filmIDs));
+  const items = [...store.collections.map((c) => ({ kind: 'col', id: c.id, title: c.title })),
+    ...ALL_FILMS.filter((f) => !f.demo && !inCols.has(f.id)).map((f) => ({ kind: 'film', id: f.id, title: f.title }))]
+    .sort((a, b) => F.uk.compare(a.title, b.title));
+  return group(items.map((x, i) => (i ? sep() : '') + (x.kind === 'col'
+    ? C.collectionRow(x.id, { index: i + 1, total: items.length })
+    : C.filmRow(x.id, { index: i + 1, total: items.length }))).join(''));
+}
 function catalogList() {
   const q = ui.query.catalog, searching = F.isSearching(q);
   let h = C.searchField('Пошук фільму або добірки', 'catalog', q);
@@ -94,8 +125,8 @@ function catalogList() {
     if (r.films.length) h += sectionHeader('Фільми') + filmRows(r.films, r.films.length, false);
   } else {
     const sec = ui.section.catalog;
-    h += C.seg('Розділ каталогу', ['Усі фільми', 'Добірки'], sec, 'setSection:catalog');
-    h += sec === 'Усі фільми' ? filmRows(store.films, TOTAL, true) : colRows(store.collections);
+    h += C.seg('Розділ каталогу', ['Усі фільми', 'Фестиваль'], sec, 'setSection:catalog');
+    h += sec === 'Фестиваль' ? festivalRows() : filmRows(ALL_FILMS, TOTAL, true);
   }
   return `<div class="stack">${h}</div>`;
 }
@@ -115,7 +146,11 @@ function filmStateBlock(f, s) {
   switch (s.t) {
     case 'notDownloaded':
       if (ui.netError) return C.banner({ title: 'Немає інтернету', message: 'Підключіться до інтернету і спробуйте ще раз', btnTitle: 'Спробувати ще раз', act: 'tapDownload', arg: id, k: 'dl' });
-      return status(`Звукоопис не завантажено · ${f.mb} МБ`, { voice: `Звукоопис не завантажено, ${f.mb} МБ` }) + btn('Завантажити звукоопис', { act: 'tapDownload', arg: id, k: 'dl' });
+    {
+      const st0 = status(`Звукоопис не завантажено · ${f.mb} МБ`, { voice: `Звукоопис не завантажено, ${f.mb} МБ` });
+      const dl = btn('Завантажити звукоопис', { act: 'tapDownload', arg: id, k: 'dl' });
+      return f.demo ? dl + st0 : st0 + dl;   // у пробного фільму напис під кнопкою, в інших — над нею
+    }
     case 'downloading':
       return progressStatus(`Завантажується, ${F.percent(s.p)}`, null, s.p) + btn(`Скасувати завантаження, ${F.percent(s.p)}`, { style: 'secondary', act: 'cancelDownload', arg: id, k: 'cancel' });
     case 'failed':
@@ -137,6 +172,14 @@ function filmStateBlock(f, s) {
 }
 const infoBanner = (title, message) => C.banner({ title, message, kind: 'info' });
 
+// Пробний фільм: фільм іде на іншому екрані (комп'ютер, телевізор), телефон слухає його мікрофоном
+function demoHowToWatch(f) {
+  return `${p('Цей фільм завжди доступний онлайн. Завантажте до нього звукоопис і спробуйте, як це працює.')}
+    ${heading('Як подивитися', { level: 2 })}
+    ${p("Увімкніть фільм на комп'ютері чи телевізорі. Телефон з навушником тримайте поруч і натисніть «Увімкнути звукоопис».")}
+    ${p('На цьому ж телефоні фільм не вмикайте: телефон має почути фільм мікрофоном.', true)}
+    ${btn('Відкрити фільм на іншому пристрої', { style: 'secondary', outline: true, act: 'shareDemo', k: 'share-demo' })}`;
+}
 export function filmProfile({ id, cid }) {
   const f = store.film(id), s = store.state(id), site = f.site;
   const inCol = store.collectionsWith(id)[0];
@@ -149,6 +192,7 @@ export function filmProfile({ id, cid }) {
   return `<div class="content">
     ${C.poster(C.posterName(f), true)}
     ${C.filmTitle(f.title)}
+    ${f.demo ? demoHowToWatch(f) : ''}
     ${filmStateBlock(f, s)}
     ${inCol && !cid ? btn(`Відкрити добірку: ${inCol.title}`, { style: 'secondary', act: 'openCollection', arg: inCol.id, k: 'open-col' }) : ''}
     <p class="body logline">${esc(site?.logline ?? f.summary)}</p>
@@ -208,8 +252,7 @@ export function collectionProfile({ id }) {
 const memText = () => `Займає ${store.usedMB} МБ з ${F.gb(store.freeSpaceMB)} вільних`;
 function ranked(items) {
   const all = [...items].sort((a, b) => F.uk.compare(a.title, b.title));
-  const rank = new Map(store.recent.items.map((k, i) => [k, i]));
-  return [...all.filter((x) => rank.has(x.key)).sort((a, b) => rank.get(a.key) - rank.get(b.key)), ...all.filter((x) => !rank.has(x.key))];
+  return all;   // лише за алфавітом
 }
 const fItems = () => ranked(store.downloadedFilms.map((f) => ({ key: 'f:' + f.id, title: f.title, kind: 'film', id: f.id })));
 const cItems = () => ranked(store.downloadedCollections.map((c) => ({ key: 'c:' + c.id, title: c.title, kind: 'col', id: c.id })));
@@ -271,7 +314,7 @@ export function settings() {
     ${btn('Видалити всі завантаження', { style: 'destructive', disabled: none, hint: 'Немає завантажень', act: 'confirmDeleteAll', k: 'del-all' })}
     ${sectionHeader('Про Docudays')}
     ${group([
-      simple('how', 'Як це працює', 'Як це працює. 4 з 7', 'go', '#/settings/how'),
+      simple('how', 'Що таке звукоопис', 'Що таке звукоопис. 4 з 7', 'go', '#/settings/how'),
       simple('fb', 'Відгук про застосунок', 'Відгук про застосунок (анонімно). Посилання. 5 з 7', 'stub', null, true),
       simple('about', 'Про застосунок', 'Про застосунок. 6 з 7', 'stub'),
       simple('a11y', 'Заява про доступність', 'Заява про доступність. Посилання. 7 з 7', 'stub', null, true),
@@ -313,7 +356,6 @@ export function prep() {
     ${heading('Підготовка до сеансу')}
     ${p('Щоб звукоопис звучав у потрібному місці, потрібна синхронізація: після «Увімкнути звукоопис» телефон кілька секунд слухає фільм через мікрофон. Мікрофон працює лише під час синхронізації.')}
     ${mic}
-    ${p('Порада: перед фільмом увімкніть режим «Не турбувати», щоб дзвінки не переривали звукоопис.')}
     ${store.headphones ? player('prep') + result : status('Щоб перевірити звук, підключіть навушники. Підійде й один')}
     </div></div>
     <div class="sheet-foot">${btn(startsHall ? 'Почати синхронізацію' : 'Готово', { style: store.mic === 'notAsked' ? 'tinted' : 'primary', act: 'finishPrep', arg: startsHall ? '1' : '0', k: 'prep-done' })}</div>`;

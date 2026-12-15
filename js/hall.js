@@ -45,7 +45,7 @@ export function sync() {
 }
 
 // ---------- E · Програвання ----------
-const CAUSE_HINT = { call: 'Іде дзвінок. Звук повернеться сам', siri: 'Говорить Siri. Звук повернеться сам', alarm: 'Спрацював будильник чи таймер. Звук повернеться сам', otherApp: 'Звук забрав інший застосунок. Він повернеться сам' };
+const CAUSE_HINT = { call: 'Іде дзвінок. Звук повернеться сам', siri: 'Говорить Siri. Звук повернеться сам', alarm: 'Будильник. Звук повернеться сам', otherApp: 'Інший застосунок. Звук повернеться сам' };
 function hint(t) { return `<p class="hint">${esc(t)}</p>`; }
 
 function missingAudio(film, coll) {
@@ -70,7 +70,7 @@ export function playback() {
   const h = store.hall, film = store.currentFilm(h);
   const coll = h.target.type === 'collection' ? store.collection(h.target.id) : null;
   const films = coll ? store.filmsOf(coll) : [], idx = h.filmIndex;
-  const progress = store.positionText(h.position, h), progressVoice = store.positionVoice(h.position, h);
+  const parts = store.positionParts(h.position, h), progressVoice = store.positionVoice(h.position, h);
   const pausedNoHp = !store.headphones && h.isPaused;
   const hpMute = h.muteCauses.includes('headphones');
   const nextFilm = films[idx + 1];
@@ -78,7 +78,8 @@ export function playback() {
   const disabled = pausedNoHp || hpMute || intMute;
   const needsUnmute = store.needsUnmute(h);
   const icn = needsUnmute ? (disabled ? 'muted' : 'volume') : (h.isPaused ? 'play' : 'pause');
-  const showCap = needsUnmute && !disabled;
+  // підпис під головною кнопкою: що вона зробить (без підпису лише коли кнопка недоступна)
+  const capText = disabled ? '' : needsUnmute ? 'Увімкнути звук' : (h.isPaused ? 'Продовжити' : 'Пауза');
 
   const noSound = intMute && store.headphones ? 'Зараз немає звуку' : 'Підключіть навушники';
   const noHp2 = !store.headphones || hpMute || intMute;
@@ -103,8 +104,8 @@ export function playback() {
     const cause = h.muteCauses.filter((c) => c !== 'user' && c !== 'headphones').pop();
     const CN = { call: ['Дзвінок', 'дзвінок'], siri: ['Siri', 'Siri'], alarm: ['Будильник', 'будильник'], otherApp: ['Інший застосунок', 'інший застосунок'] };
     st = cause && CN[cause]
-      ? C.status(`${CN[cause][0]}, ${progress}`, { emph: true, voice: `Програвання без звуку, ${CN[cause][1]}, ${progressVoice}` })
-      : C.status(`Без звуку, ${progress}`, { emph: true, voice: `Програвання без звуку, ${progressVoice}` });
+      ? C.timeStatus(CN[cause][0], parts, { warn: true, emph: true, voice: `Програвання без звуку, ${CN[cause][1]}, ${progressVoice}` })
+      : C.timeStatus('Без звуку', parts, { warn: true, emph: true, voice: `Програвання без звуку, ${progressVoice}` });
     if (hpMute) st += hint("Навушники від'єднано. Підключіть їх");
     else if (h.muteCauses.length) st += hint(CAUSE_HINT[h.muteCauses[h.muteCauses.length - 1]] || 'Звук повернеться сам');
     else if (h.unmuteFailed) st += hint('Звук не повернувся. Увімкніть його');
@@ -112,12 +113,12 @@ export function playback() {
     st = C.status(`Фільм ${idx + 1} завершено. Далі — «${nextFilm.title}»`)
       + hint(h.nextCountdown == null ? 'Щоб перейти, натисніть «Наступний фільм»' : 'Наступний фільм почнеться сам. Щоб перейти зараз, натисніть «Наступний фільм»');
   } else if (h.isPaused) {
-    st = C.status(`На паузі, ${progress}`, { emph: true, voice: `На паузі, ${progressVoice}`, describedby: 'pause-hint' })
+    st = C.timeStatus('На паузі', parts, { warn: true, emph: true, voice: `На паузі, ${progressVoice}`, describedby: 'pause-hint' })
       + `<span id="pause-hint" class="sr-only">«Продовжити» — з того місця, де зупинили. Фільм у залі пішов далі — «Синхронізувати знову»</span>`;
   } else if (!store.currentFilmReady(h)) {
     st = missingAudio(film, coll);
   } else {
-    st = C.status(`Програвання, ${progress}`, { emph: true, voice: `Програвання, ${progressVoice}`, describedby: coll ? null : 'play-hint' })
+    st = C.timeStatus('Програвання', parts, { emph: true, voice: `Програвання, ${progressVoice}`, describedby: coll ? null : 'play-hint' })
       + (coll ? '' : `<span id="play-hint" class="sr-only">${esc(PLAYING_HINT.replace(/\n/g, ' '))}</span>`);
   }
 
@@ -129,8 +130,8 @@ export function playback() {
 
   return `<div class="hall playing">
     <div class="hall-top">${title}<div class="status-block">${st}</div>${collLine}</div>
-    <div class="main-wrap">${skip(-1)}<div class="main-col"><button type="button" class="main-btn${disabled ? ' is-disabled' : ''}" data-act="mainAction" data-k="main"${disabled ? ' aria-disabled="true"' : ''} aria-label="${esc(disabled ? mainLabel(h) : mainLabel(h))}">${icon(icn, 48)}</button>${showCap ? '<span class="main-cap" aria-hidden="true">Увімкнути звук</span>' : ''}</div>${skip(1)}</div>
-    <div class="hall-below">${below}</div>
+    <div class="main-wrap">${skip(-1)}<div class="main-col"><button type="button" class="main-btn${disabled ? ' is-disabled' : ''}" data-act="mainAction" data-k="main"${disabled ? ' aria-disabled="true"' : ''} aria-label="${esc(disabled ? mainLabel(h) : mainLabel(h))}">${icon(icn, 48)}</button>${capText ? `<span class="main-cap" aria-hidden="true">${capText}</span>` : ''}</div>${skip(1)}</div>
+    <div class="hall-below${capText ? ' has-cap' : ''}">${below}</div>
     <div class="hall-bottom">
       ${next}
       ${btn('Синхронізувати знову', { style: 'resync', disabled: noHp2, hint: noSound, act: 'resync', k: 'resync', ico: 'sync' })}

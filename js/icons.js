@@ -23,6 +23,7 @@ const P = {
   prev: '<path d="M6 5h2v14H6zm3 7 10-7v14z"/>',
   next: '<path d="M16 5h2v14h-2zM5 5l10 7L5 19z"/>',
   volume: '<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  mic: '<path d="M12 2a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3zm-7 9h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.9V21h3v2H8v-2h3v-3.1A7 7 0 0 1 5 11z"/>',
   stack: '<path d="M4 8h16v2H4zm2-4h12v2H6zm-2 8h16v8H4z"/>',
 };
 export const icon = (name, size = 22, cls = '') =>

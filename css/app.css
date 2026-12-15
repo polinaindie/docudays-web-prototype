@@ -345,3 +345,47 @@ body.vo-on .phone { touch-action: none; -webkit-user-select: none; user-select: 
 .hall-below { top: calc(50% + 126px); }
 /* Підказки-алерти на екрані програвання: менший шрифт */
 .hall .hint, .hall-below .hint { font-size: 16px; line-height: 21px; }
+
+/* Крок «Мікрофон» після привітання */
+.mic-step .mic-ic { width: 88px; height: 88px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--blue); background: rgba(64, 156, 255, .14); margin: 32px 0 20px; }
+@media (max-height: 640px) { .mic-step .mic-ic { width: 64px; height: 64px; margin: 12px 0 12px; } .mic-step .mic-ic svg { width: 30px; height: 30px; } }
+
+/* Пробний фільм: коротка адреса */
+.demo-url { font-size: 22px; line-height: 28px; font-weight: 600; color: var(--label); padding: 10px 14px; border-radius: 12px; background: rgba(255, 255, 255, .08); align-self: flex-start; }
+
+/* Снекбар: коротке підтвердження внизу, над панеллю вкладок */
+.snack { position: absolute; z-index: 55; left: 16px; right: 16px; bottom: calc(var(--bot, 0px) + 72px); display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-radius: 14px; background: #2c2c2e; border: 1px solid rgba(255, 255, 255, .2); color: var(--label); font-size: 17px; line-height: 22px; font-weight: 600; box-shadow: 0 6px 20px rgba(0, 0, 0, .5); pointer-events: none; }
+.snack .ic { flex: none; color: var(--green); }
+.snack[hidden] { display: none !important; }
+
+
+/* Статус у залі: плашка стану + «Минуло» / «Лишилося» */
+.status.pos { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 0; }
+.pos-state { display: inline-flex; align-items: center; gap: 8px; padding: 2px 12px 2px 10px; border-radius: 999px; font-size: 16px; line-height: 19px; font-weight: 700; color: var(--green); background: rgba(48, 219, 91, .16); border: 1.5px solid rgba(48, 219, 91, .7); }
+.pos-state::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: currentColor; flex: none; }
+.status.pos.warn .pos-state { color: var(--orange); background: rgba(255, 179, 64, .16); border-color: rgba(255, 179, 64, .75); }
+/* смужка: скільки фільму пройшло; під нею підписи по краях */
+.pos-bar { align-self: stretch; height: 10px; border-radius: 5px; pointer-events: none; background: rgba(255, 255, 255, .16); overflow: hidden; margin-top: 4px; }
+.pos-bar > span { display: block; height: 100%; border-radius: 5px; background: rgba(235, 235, 245, .6); }
+.pos-times { align-self: stretch; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.pos-t { display: flex; align-items: baseline; gap: 6px; }
+.pos-k { font-size: 16px; line-height: 20px; color: var(--label2); }
+.pos-v { font-size: 20px; line-height: 24px; font-weight: 600; color: var(--label); font-variant-numeric: tabular-nums; }
+
+/* Блок стану лишається під назвою; на високому екрані між елементами більше повітря, щоб не злипалось */
+.hall.playing { container-type: size; }
+@container (min-height: 680px) {
+  .hall-top .status-block { margin-top: 22px; }
+  .status.pos { gap: 14px; }
+  .pos-bar { margin-top: 2px; margin-bottom: 2px; }
+}
+
+/* Підказка під кнопкою: на низькому екрані стоїть одразу під кільцем (над «Синхронізувати знову»);
+   якщо там уже є підпис кнопки, підказку ховаємо, бо місця немає. На високому екрані — нижче, як раніше. */
+.hall-below { top: calc(50% + 90px); }
+@container (max-height: 679px) { .hall-below.has-cap { display: none; } }
+@container (min-height: 680px) { .hall-below { top: calc(50% + 126px); } }
+
+/* Назва фільму в залі: крупніше (на високому екрані ще більше) */
+.hall-top .film-title { font-size: 32px; line-height: 38px; }
+@container (min-height: 680px) { .hall-top .film-title { font-size: 38px; line-height: 44px; } }

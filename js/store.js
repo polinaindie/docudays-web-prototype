@@ -9,7 +9,17 @@ const ls = {
   del: (k) => { try { localStorage.removeItem('dd.' + k); } catch { /* ігноруємо */ } },
 };
 
-export const ALL_FILMS = [...FILMS].sort((a, b) => F.uk.compare(a.title, b.title));
+// Пробний фільм: завжди доступний онлайн, звукоопис до нього людина завантажує сама. Назва й посилання — заглушка.
+export const DEMO_ID = 'Пробний фільм';
+export const DEMO_FILM = {
+  id: DEMO_ID, title: 'Пробний фільм', kind: 'Короткий метр', director: '—', country: 'Україна', language: 'українська', version: 'оригінальна',
+  credits: "Звукоопис: команда «Чути кіно», голос Ірина Лук'яненко",
+  summary: 'Опис фільму з’явиться, коли оберемо пробний фільм.',
+  minutes: 10, mb: 5, year: 2025, versions: [], site: null, demo: true,
+  // коротка адреса, яку легко сказати й набрати на комп'ютері (заглушка)
+  shortUrl: 'docudays.ua/probny', shortUrlVoice: 'docudays крапка ua, скісна риска, probny',
+};
+export const ALL_FILMS = [...FILMS, DEMO_FILM].sort((a, b) => F.uk.compare(a.title, b.title));
 export const TOTAL = ALL_FILMS.length;
 export const NEW_COLLECTION_FILM = 'Розстріляний: історія чоловіка, який проривався додому';
 export const AUTO_NEXT = 10;
@@ -365,11 +375,16 @@ class Store {
     return this.film(ids[Math.min(h.filmIndex, ids.length - 1)]);
   }
   currentFilmReady(h) { return isReady(this.state(this.currentFilm(h).id)); }
-  positionText(pos, h) { return `${F.clock(pos)} з ${F.clock(this.currentFilm(h).minutes * 60)}`; }
+  positionText(pos, h) { const tot = this.currentFilm(h).minutes * 60; return `минуло ${F.clock(pos)}, лишилося ${F.clock(Math.max(0, tot - pos))}`; }
+  positionParts(pos, h) { const tot = this.currentFilm(h).minutes * 60; return { past: F.clock(pos), left: F.clock(Math.max(0, tot - pos)), pct: Math.max(0, Math.min(100, (pos / tot) * 100)) }; }
   positionVoice(pos, h) {
-    const m = Math.floor(pos / 60), total = F.voice(this.currentFilm(h).minutes);
-    if (m === 0) return `щойно почалось, тривалість ${total}`;
-    return `минуло ${m} ${F.plural(m, 'хвилина', 'хвилини', 'хвилин')}, тривалість ${total}`;
+    const tot = this.currentFilm(h).minutes * 60, left = Math.max(0, tot - pos);
+    const span = (sec, up) => { // хвилини: минуле округлюємо вниз, лишок — вгору; секунди лише в останню хвилину
+      if (sec < 60) return `${Math.round(sec)} ${F.plural(Math.round(sec), 'секунда', 'секунди', 'секунд')}`;
+      return F.voice(up ? Math.ceil(sec / 60) : Math.floor(sec / 60));
+    };
+    if (pos < 60) return `щойно почалось, лишилося ${span(left, true)}`;
+    return `минуло ${span(pos, false)}, лишилося ${span(left, true)}`;
   }
   isMuted(h = this.hall) { return h.muteCauses.length > 0; }
   mutedBy(h = this.hall) { return INTERRUPTIONS.find((c) => h.muteCauses.includes(c)) || null; }
@@ -432,6 +447,8 @@ class Store {
     h.phase = 'playing';
     this.hallChanged();
     this.emit();
+    // Голос лише після ручної синхронізації: людина чекає відповіді. Коротко, щоб не відсувати звукоопис; час — на екрані
+    if (h.manualSync) { h.manualSync = false; setTimeout(() => this.announce('Синхронізовано'), 400); }
   }
   startPulse() {
     this.pulseTask.cancelled = true;
@@ -521,14 +538,14 @@ class Store {
     h.nextCountdown = null; h.isPaused = false;
     h.muteCauses = h.muteCauses.filter((c) => c !== 'user');
     h.unmuteFailed = false;
-    h.phase = 'sync'; h.syncStatus = 'listening';
+    h.phase = 'sync'; h.syncStatus = 'listening'; h.manualSync = true;
     this.emit();
     this.runSync(this.syncScenario);
   }
   restartSync() {
     const h = this.hall;
     if (!h || h.phase !== 'sync' || !(h.syncStatus === 'syncError' || h.syncStatus === 'noHeadphones') || !this.headphones) return;
-    h.syncStatus = 'listening'; this.emit();
+    h.syncStatus = 'listening'; h.manualSync = true; this.emit();
     this.runSync(SYNC_SCENARIOS[0]);
   }
   headphonesUnplugged() {

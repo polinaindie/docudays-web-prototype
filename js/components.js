@@ -17,7 +17,9 @@ export const heading = (text, o = {}) => {
 };
 export const filmTitle = (text) => `<h1 class="film-title" tabindex="-1" data-focus="1">${esc(text)}</h1>`;
 export const p = (text, secondary = false) => `<p class="body${secondary ? ' sec' : ''}">${esc(text)}</p>`;
-export const status = (text, o = {}) => `<p class="status${o.emph ? ' emph' : ''}"${a('aria-label', o.voice)}${a('aria-describedby', o.describedby)}>${esc(text)}</p>`;
+// Статус з часом: стан (мала підпис) і два числа «Минуло» / «Лишилося» (великі, цифри однакової ширини)
+export const timeStatus = (label, parts, o = {}) => `<p class="status emph pos${o.warn ? ' warn' : ''}"${a('aria-label', o.voice)}${a('aria-describedby', o.describedby)}><span class="pos-state">${esc(label)}</span><span class="pos-bar" aria-hidden="true"><span style="width:${(parts.pct ?? 0).toFixed(1)}%"></span></span><span class="pos-times" aria-hidden="true"><span class="pos-t"><span class="pos-v">${esc(parts.past)}</span></span><span class="pos-t"><span class="pos-v">${esc(parts.left)}</span></span></span></p>`;
+export const status = (text, o = {}) => `<p class="status${o.emph ? ' emph' : ''}"${a('aria-label', o.voice)}${a('aria-describedby', o.describedby)}>${esc(text).replace(/\n/g, '<br>')}</p>`;
 export const bar = (v) => `<div class="bar" aria-hidden="true"><i style="width:${Math.round(v * 100)}%"></i></div>`;
 export const sectionHeader = (t) => `<h2 class="h-title3">${esc(t)}</h2>`;
 export const group = (inner) => `<div class="group">${inner}</div>`;

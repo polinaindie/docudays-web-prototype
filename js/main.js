@@ -1,5 +1,5 @@
 // Точка входу: роутинг (hash), рендер, події, доступність. Аналог RootView + HallView.
-import { store, st, isReady, SYNC_SCENARIOS } from './store.js';
+import { store, st, isReady, SYNC_SCENARIOS, DEMO_ID } from './store.js';
 import * as F from './format.js';
 import { esc } from './format.js';
 import { icon } from './icons.js';
@@ -32,6 +32,9 @@ store.announcer = (text) => {
   }
 };
 const announce = (t) => store.announce(t);
+// Снекбар: видиме підтвердження внизу екрана (озвучує announce окремо)
+const snackEl = $('#snack'); let snackTimer = 0;
+const showSnack = (text) => { snackEl.innerHTML = `${icon('check', 22)}<span></span>`; snackEl.lastChild.textContent = text; snackEl.hidden = false; clearTimeout(snackTimer); snackTimer = setTimeout(() => { snackEl.hidden = true; }, 3500); };
 
 // ---------- маршрути ----------
 const TAB_ROOT = { catalog: '#/catalog', downloaded: '#/downloaded', settings: '#/settings' };
@@ -43,6 +46,7 @@ function parse(hash) {
   switch (a) {
     case 'welcome': return { name: 'welcome' };
     case 'how': return { name: 'how' };
+    case 'mic': return { name: 'mic' };
     case 'catalog': return { name: 'catalog' };
     case 'downloaded': return { name: 'downloaded' };
     case 'settings': return b === 'language' ? { name: 'language' } : b === 'how' ? { name: 'settingsHow' } : { name: 'settings' };
@@ -62,7 +66,7 @@ nav.replace = (hash) => { history.replaceState({ n: depth() }, '', hash); route(
 nav.back = () => {
   const r = ui.route;
   if (depth() > 0) history.back();
-  else nav.replace(r.name === 'how' ? '#/welcome' : r.name === 'language' || r.name === 'settingsHow' ? TAB_ROOT.settings : TAB_ROOT[store.tab] || '#/catalog');
+  else nav.replace(r.name === 'how' || r.name === 'mic' ? '#/welcome' : r.name === 'language' || r.name === 'settingsHow' ? TAB_ROOT.settings : TAB_ROOT[store.tab] || '#/catalog');
 };
 
 let needFocus = true, lastRouteKey = '';
@@ -81,7 +85,7 @@ function route() {
     $('#screen')?.scrollTo?.(0, 0);
     onEnter(r);
   }
-  document.title = 'Docudays · ' + ({ catalog: 'Фільми', downloaded: 'Завантажені', settings: 'Налаштування', welcome: 'Привітання', film: store.films.find((f) => f.id === r.id)?.title, collection: r.id, hall: 'Зал' }[r.name] || 'Звукоопис');
+  document.title = 'Docudays · ' + ({ catalog: 'Фільми', downloaded: 'Завантажені', settings: 'Налаштування', welcome: 'Привітання', how: 'Що таке звукоопис', mic: 'Мікрофон', film: store.films.find((f) => f.id === r.id)?.title, collection: r.id, hall: 'Зал' }[r.name] || 'Звукоопис');
   render();
 }
 function onEnter(r) {
@@ -141,7 +145,7 @@ function demoHall(phase) {
 }
 store.hallStarted = () => {
   const cur = location.hash;
-  store.hallReturn = /^#\/hall\//.test(cur) || /^#\/(welcome|how)/.test(cur) ? '#/downloaded' : (cur || '#/catalog');
+  store.hallReturn = /^#\/hall\//.test(cur) || /^#\/(welcome|how|mic)/.test(cur) ? '#/downloaded' : (cur || '#/catalog');
   if (!/^#\/hall\//.test(cur)) history.pushState({ n: depth() + 1 }, '', HALL_HASH.sync);
 };
 store.hallClosed = () => { if (/^#\/hall\//.test(location.hash)) { history.replaceState({ n: depth() }, '', store.hallReturn); ui.deleted = false; ui.freedMB = 0; lastRouteKey = ''; route(); } };
@@ -171,6 +175,7 @@ function body() {
   switch (r.name) {
     case 'welcome': return { html: V.welcome(), mode: 'plain' };
     case 'how': return { html: navbar() + V.how(true), mode: 'plain' };
+    case 'mic': return { html: V.micStep(), mode: 'plain' };
     case 'catalog': return { html: V.catalog(), mode: 'tabs' };
     case 'downloaded': return { html: V.downloaded(), mode: 'tabs' };
     case 'settings': return { html: V.settings(), mode: 'tabs' };
@@ -329,7 +334,36 @@ const A = {
   go: (_, arg) => nav.go(arg),
   back: () => nav.back(),
   tab: (_, arg) => { if (location.hash !== TAB_ROOT[arg]) nav.go(TAB_ROOT[arg]); },
-  finishWelcome: () => { store.resetAll(); store.onboarded = true; store.persist(); store.tab = 'catalog'; nav.replace('#/catalog'); },
+  // Привітання → крок «Мікрофон» → каталог (або пробний фільм). Стан чистий: нічого не завантажено.
+  // Якщо крок «Мікрофон» уже пройдено (наприклад, через пробний фільм) — без повторного скидання.
+  finishWelcome: () => {
+    if (store.onboarded) { store.tab = 'catalog'; nav.replace('#/catalog'); return; }
+    store.resetAll(); ui.afterMic = null; nav.replace('#/mic');
+  },
+  // З «Що таке звукоопис» на пробний фільм: «Назад» з профілю повертає туди, звідки прийшли
+  tryDemo: () => {
+    if (store.onboarded) { nav.go(filmHash(DEMO_ID)); return; }
+    store.resetAll(); ui.afterMic = filmHash(DEMO_ID); nav.go('#/mic');
+  },
+  micAsk: () => store.openDialog({ title: '«Docudays» хоче використовувати мікрофон', message: 'Мікрофон потрібен лише для синхронізації зі звуком фільму',
+    buttons: [{ label: 'Дозволити', fn: () => { store.mic = 'granted'; announce('Мікрофон дозволено'); A.micDone(); } },
+      { label: 'Не дозволяти', cancel: true, fn: () => { store.mic = 'denied'; announce('Мікрофон не дозволено. Дозволити його можна пізніше в Налаштуваннях телефону'); schedule(); } }] }),
+  micDone: () => {
+    store.onboarded = true; store.persist(); store.tab = 'catalog';
+    const to = ui.afterMic; ui.afterMic = null;
+    nav.replace(to || '#/catalog');
+  },
+  // Пробний фільм: надіслати посилання собі — Telegram, WhatsApp, Viber або скопіювати
+  shareDemo: () => {
+    const url = 'https://' + store.film(DEMO_ID).shortUrl;
+    // Після вибору: видимий рядок під кнопкою + оголошення голосом
+    const done = (note, voice) => { showSnack(note); setTimeout(() => announce(voice || note), 300); };
+    const via = (app) => () => done(`Посилання надіслано в ${app}`, `Посилання надіслано в ${app}. Відкрийте його на комп'ютері чи телевізорі`);
+    store.openDialog({ title: 'Відкрити фільм на іншому пристрої', message: `Надішліть собі посилання й відкрийте його на комп'ютері чи телевізорі: ${url}`, buttons: [
+      { label: 'Telegram', fn: via('Telegram') }, { label: 'WhatsApp', fn: via('WhatsApp') }, { label: 'Viber', fn: via('Viber') },
+      { label: 'Скопіювати посилання', fn: async () => { try { await navigator.clipboard.writeText(url); } catch { /* без дозволу — лише оголошення */ } done('Посилання скопійовано', "Посилання скопійовано. Вставте його в браузер на комп'ютері чи телевізорі"); } },
+      { label: 'Скасувати', cancel: true, fn: () => announce('Скасовано') }] });
+  },
   togglePlayer: (_, key) => {
     const cfg = V.PLAYERS[key];
     if (ui.player?.key === key && ui.player.playing) ui.player = null;
@@ -560,7 +594,7 @@ try {
 } catch { /* не підтримується */ }
 
 // ---------- старт ----------
-if (location.hash && parse(location.hash) && parse(location.hash).name !== 'welcome') { if (!store.onboarded && parse(location.hash).name !== 'how') { store.onboarded = true; store.persist(); } }
+if (location.hash && parse(location.hash) && parse(location.hash).name !== 'welcome') { if (!store.onboarded && !['how', 'mic'].includes(parse(location.hash).name)) { store.onboarded = true; store.persist(); } }
 route();
 // Стан для автотестів / налагодження
 window.__dd = { store, ui, nav };
