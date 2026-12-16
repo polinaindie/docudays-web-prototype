@@ -258,7 +258,7 @@ class Store {
     }
     if (this.batchIDs.size && !this.downloadSummary) { this.batchIDs = new Set(); changed = true; }
     const h = this.hall;
-    if (h && h.phase === 'playing' && !h.filmEnded) {
+    if (h && h.phase === 'playing' && !h.filmEnded && !h.techError) {
       this.hallSecondAcc += 0.3;
       if (this.hallSecondAcc >= 1) {
         this.hallSecondAcc -= 1;
@@ -282,11 +282,12 @@ class Store {
     if (cid) {
       const c = this.collection(cid), n = this.readyCount(c), total = c.filmIDs.length;
       if (n === 1) this.signal('success');
-            if (n === total) { this.collectionDownloads.delete(cid); this.announce('Добірку завантажено'); this.offerPrepAfterDownload(); }
+            if (n === total) { this.collectionDownloads.delete(cid); this.announce('Добірку завантажено'); this.snacker?.('Добірку завантажено'); this.offerPrepAfterDownload(); }
       return;
     }
     this.signal('success');
     this.announce('Звукоопис завантажено. Фільм доступний офлайн');
+    this.snacker?.('Звукоопис завантажено');
     this.offerPrepAfterDownload();
   }
   offerPrepAfterDownload() {
@@ -534,9 +535,18 @@ class Store {
   }
   clearMute() { if (this.hall) { this.hall.muteCauses = []; this.hall.unmuteFailed = false; } }
 
+  // Технічна помилка під час перегляду: звукоопис зупинено, час не йде
+  hallTechError() {
+    const h = this.hall;
+    if (!h || h.phase !== 'playing') return;
+    this.cancelHallTask(); h.techError = true; h.isPaused = false;
+    this.signal('problem'); this.announce('Сталася технічна помилка. Звукоопис зупинено');
+    this.emit();
+  }
   resyncInPlace() {
     const h = this.hall;
     if (!h || h.phase !== 'playing' || !this.headphones) return;
+    h.techError = false;
     this.cancelHallTask();
     h.nextCountdown = null; h.isPaused = false;
     h.muteCauses = h.muteCauses.filter((c) => c !== 'user');

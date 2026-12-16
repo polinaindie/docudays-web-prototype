@@ -22,6 +22,7 @@ export function testPanel() {
   <div class="sheet-body"><div class="content stack">
   ${section('Середовище', [
     sw('online', 'Інтернет', store.online),
+    sw('maintenance', 'Заплановані технічні роботи', store.maintenance),
     sel('mic', 'Мікрофон', [['notAsked', 'Не питали'], ['granted', 'Дозволено'], ['denied', 'Заборонено']], store.mic),
     sw('headphones', 'Навушники підключено', store.headphones),
     sw('hallNeedsInternet', 'Інтернет під час перегляду знадобиться (TBD)', store.hallNeedsInternet),
@@ -44,6 +45,7 @@ export function testPanel() {
     tbtn("Від'єднати навушники", 'tUnplug', null, !h),
     tbtn('Фільм дійшов до кінця', 'tFilmEnd', null, !h),
     tbtn('iOS вивантажила застосунок (US-12)', 'tInterrupt', null, !h),
+    tbtn('Технічна помилка під час перегляду', 'tTechError', null, !playing),
   ].join(''), !h ? 'Події доступні лише під час перегляду. Почніть перегляд кнопкою вище або «Увімкнути звукоопис» на фільмі, тоді знову відкрийте «Тест».' : '')}
   ${section('Звукоопис без звуку', [
     tbtn('Почався дзвінок', 'tMute', 'call', !playing), tbtn('Siri заговорила', 'tMute', 'siri', !playing),

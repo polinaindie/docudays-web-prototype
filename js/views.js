@@ -83,6 +83,10 @@ export function catalog() {
   let body = '';
   const ph = ui.catalog.phase;
   if (ph === 'loading') body = `<div class="loading" role="status"><span class="spin" aria-hidden="true"></span><span>Завантажую список фільмів</span></div>`;
+  else if (ph === 'maintenance') body = `<div class="state-screen" role="group" aria-label="Заплановані технічні роботи"><span class="state-ic" aria-hidden="true">${icon('wrench', 44)}</span>
+    <h2 class="state-title">Заплановані технічні роботи</h2>
+    <p class="state-text" data-k="maint-text" tabindex="-1">Список фільмів тимчасово недоступний. Роботи триватимуть до 06:00 17 грудня. Завантажені фільми працюють і зараз</p>
+    ${btn('Відкрити завантажені', { style: 'primary', act: 'go', arg: '#/downloaded', k: 'open-dl' })}${btn('Перевірити ще раз', { style: 'secondary', act: 'retryCatalog', k: 'maint-retry' })}</div>`;
   else if (ph === 'offline') body = C.banner({ title: 'Немає інтернету', message: 'Завантажені фільми доступні на вкладці «Завантажені»', btnTitle: 'Відкрити завантажені', act: 'go', arg: '#/downloaded', k: 'open-dl' });
   else if (ph === 'loaded') body = catalogList();
   return `<div class="content">${heading('Фільми')}${body}</div>`;
@@ -156,8 +160,7 @@ function filmStateBlock(f, s) {
     case 'noSpace':
       return C.banner({ title: 'Немає місця', message: 'Видаліть переглянуті фільми', btnTitle: 'Відкрити завантажені', act: 'go', arg: '#/downloaded', k: 'open-dl' });
     case 'downloaded':
-      return `<p class="ok-line">${icon('check', 20)}<span>Звукоопис завантажено. Фільм доступний офлайн</span></p>`
-        + btn('Увімкнути звукоопис', { act: 'playFilm', arg: id, k: 'play' })
+      return btn('Увімкнути звукоопис', { act: 'playFilm', arg: id, k: 'play' })
         + (!store.hallPrepSeen ? btn('Підготуватися до перегляду', { style: 'secondary', act: 'openPrep', k: 'prep' }) : '')
         + (store.mic === 'denied' ? C.banner({ title: 'Мікрофон заборонено', message: 'Без мікрофона телефон не почує фільм. Дозвольте його в Налаштуваннях телефону', btnTitle: 'Відкрити Налаштування', act: 'openPhoneSettings', k: 'mic-settings' }) : '');
     case 'updateAvailable':

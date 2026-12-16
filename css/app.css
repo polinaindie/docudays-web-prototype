@@ -407,3 +407,11 @@ body.vo-on .phone { touch-action: none; -webkit-user-select: none; user-select: 
 /* Програється без звуку: блакитний колір (окремо від зеленого «грає» і оранжевої паузи) */
 .status.pos.bad .pos-state { color: #5aa9ff; background: rgba(0, 0, 0, .62); border-color: rgba(90, 169, 255, .85); }
 .screen.hall-mode:has(.hall.tone-bad) { background: linear-gradient(180deg, #0d2a52 0%, #091b35 38%, #000 72%); }
+
+/* Технічні роботи (стан каталогу) і технічна помилка в залі */
+.state-screen { display: flex; flex-direction: column; gap: 14px; align-items: stretch; padding-top: 28px; }
+.state-ic { align-self: flex-start; display: grid; place-items: center; width: 80px; height: 80px; border-radius: 40px; background: rgba(64, 156, 255, .16); color: var(--blue); }
+.state-title { font-size: 28px; line-height: 34px; font-weight: 700; margin: 6px 0 0; }
+.state-text { font-size: 17px; line-height: 24px; color: var(--label2); margin: 0 0 8px; }
+.screen.hall-mode:has(.hall.tone-err) { background: linear-gradient(180deg, #4d1412 0%, #2b0b0a 38%, #000 72%); }
+.hall.tone-err .err-ic { display: grid; place-items: center; width: 80px; height: 80px; border-radius: 40px; background: rgba(0, 0, 0, .62); border: 1.5px solid rgba(255, 105, 97, .85); color: #ff8a82; margin-bottom: 16px; }

@@ -70,6 +70,14 @@ export function playback() {
   const h = store.hall, film = store.currentFilm(h);
   const coll = h.target.type === 'collection' ? store.collection(h.target.id) : null;
   const films = coll ? store.filmsOf(coll) : [], idx = h.filmIndex;
+  if (h.techError) {
+    return `<div class="hall fin tone-err">
+    <div class="hall-top"><div class="stack"><div class="err-ic" aria-hidden="true">${icon('warn', 44)}</div><h1 class="h-title" tabindex="-1" data-focus="1">Технічна помилка</h1><p class="status" data-k="err-text" tabindex="-1">Звукоопис зупинено. Спробуйте синхронізувати знову. Якщо помилка повториться, завершіть сеанс і почніть наново</p></div></div>
+    <div class="hall-bottom">
+      ${btn('Синхронізувати знову', { style: 'primary', disabled: !store.headphones, hint: 'Підключіть навушники', act: 'resync', k: 'err-retry' })}
+      ${btn('Завершити сеанс', { style: 'secondary', act: 'confirmEnd', k: 'end' })}
+    </div></div>`;
+  }
   const parts = store.positionParts(h.position, h), progressVoice = store.positionVoice(h.position, h);
   const pausedNoHp = !store.headphones && h.isPaused;
   const hpMute = h.muteCauses.includes('headphones');

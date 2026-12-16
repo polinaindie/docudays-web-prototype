@@ -35,6 +35,7 @@ const announce = (t) => store.announce(t);
 // Снекбар: видиме підтвердження внизу екрана (озвучує announce окремо)
 const snackEl = $('#snack'); let snackTimer = 0;
 const showSnack = (text) => { snackEl.innerHTML = `${icon('check', 22)}<span></span>`; snackEl.lastChild.textContent = text; snackEl.hidden = false; clearTimeout(snackTimer); snackTimer = setTimeout(() => { snackEl.hidden = true; }, 3500); };
+store.snacker = showSnack;
 
 // ---------- маршрути ----------
 const TAB_ROOT = { catalog: '#/catalog', downloaded: '#/downloaded', settings: '#/settings' };
@@ -114,6 +115,10 @@ function loadCatalog(announceReturn = false) {
   if (!store.online) {
     ui.catalog.phase = 'offline';
     announce('Немає інтернету. Завантажені фільми доступні на вкладці «Завантажені»'); store.signal('problem'); schedule(); return;
+  }
+  if (store.maintenance) {
+    ui.catalog.phase = 'maintenance';
+    announce('Заплановані технічні роботи. Список фільмів недоступний. Завантажені фільми працюють'); store.signal('problem'); schedule(); return;
   }
   ui.catalog.phase = 'loading';
   announce(announceReturn ? 'Інтернет є. Завантажую список фільмів' : 'Завантажую список фільмів');
@@ -417,6 +422,8 @@ const A = {
   stopSync: () => { store.closeHall(); announce('Синхронізацію зупинено'); },
   mainAction,
   resync: () => store.resyncInPlace(),
+  retryCatalog: () => loadCatalog(true),
+  tTechError: () => { store.hallTechError(); store.showTestPanel = false; schedule(); },
   confirmEnd,
   jump: (_, i) => store.jumpToCollectionFilm(+i),
   openList: () => { store.cancelAutoNext(); ui.showList = true; schedule(); announce('Фільми добірки'); },
@@ -468,6 +475,7 @@ const CH = {
   speak: (el) => { audioPrefs.speak = el.checked; store.speak = el.checked; if (!el.checked) stopSpeech(); },
   online: (el) => { const was = store.online; store.online = el.checked; if (el.checked && !was && ui.catalog.phase === 'offline') loadCatalog(true); },
   mic: (el) => { store.mic = el.value; schedule(); },
+  maintenance: (el) => { store.maintenance = el.checked; if (ui.catalog.phase === 'maintenance' || ui.catalog.phase === 'loaded') loadCatalog(); },
   headphones: (el) => { store.headphones = el.checked; },
   hallNeedsInternet: (el) => { store.hallNeedsInternet = el.checked; },
   freeSpace: (el) => { store.freeSpaceMB = +el.value; schedule(); },
